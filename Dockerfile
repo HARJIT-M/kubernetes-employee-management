@@ -1,26 +1,21 @@
 
-# Use Node.js 22 LTS
 FROM node:22-alpine
 
-# Set working directory
 WORKDIR /app
 
-# Copy package files
 COPY package*.json ./
 
-# Install production dependencies
 RUN npm ci --omit=dev
 
-# Copy application source code
 COPY server.js ./
+COPY models/ ./models/
 
-# Copy test files (optional for runtime, not needed here)
+RUN chown -R node:node /app
 
-# Application port
+USER node
+
 ENV PORT=3000
 
-# Expose application port
 EXPOSE 3000
 
-# Run the application
 CMD ["node", "server.js"]
