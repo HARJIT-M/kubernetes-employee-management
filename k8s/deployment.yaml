@@ -33,6 +33,13 @@ spec:
                 secretKeyRef:
                   name: mongodb-secret
                   key: password
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            failureThreshold: 30
+            periodSeconds: 5
+            
           livenessProbe:
             httpGet:
               path: /health
