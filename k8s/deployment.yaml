@@ -13,6 +13,8 @@ spec:
       labels:
         app: employee-api
     spec:
+      serviceAccountName: employee-api-sa
+      automountServiceAccountToken: false
       containers:
         - name: employee-api
           image: employee-management-api:v5
