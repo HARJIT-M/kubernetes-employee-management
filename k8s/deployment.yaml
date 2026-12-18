@@ -5,30 +5,52 @@ metadata:
   namespace: capstone
 spec:
   replicas: 2
-
   selector:
     matchLabels:
       app: employee-api
-
   template:
     metadata:
       labels:
         app: employee-api
-
     spec:
       containers:
         - name: employee-api
-          image: employee-management-api:v1
+          image: employee-management-api:v4
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
               name: http
+          env:
+            - name: MONGO_HOST
+              value: "mongodb"
+            - name: MONGO_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: mongodb-secret
+                  key: username
+            - name: MONGO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mongodb-secret
+                  key: password
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
 
           resources:
             requests:
               cpu: "100m"
               memory: "128Mi"
-
             limits:
               cpu: "500m"
               memory: "256Mi"
